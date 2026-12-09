@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heavy Equipment Price Prediction</title>
+<style>
+:root{--bg:#f8f7f4;--card:#fff;--ink:#1a2030;--soft:#586274;--line:#e3e1da;--main:#134e4a;--pop:#c2571a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;line-height:1.15;font-weight:600}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:10px}h3{font-size:1.15rem;margin:26px 0 10px}
+nav{position:sticky;top:0;z-index:5;background:#f8f7f4f0;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav div{max-width:1040px;margin:auto;display:flex;gap:4px;padding:10px 16px;overflow-x:auto}
+nav a{color:var(--soft);text-decoration:none;font-size:.9rem;padding:4px 12px;border-radius:20px;white-space:nowrap}
+nav a:hover,nav a.on{background:var(--main);color:#fff}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+header{background:var(--main);color:#fff;padding:clamp(40px,8vw,76px) 0}
+header h1{font-size:clamp(2rem,6vw,3.2rem);max-width:18ch}
+header p{max-width:54ch;margin:16px 0 24px;color:#ffffffd0}
+.eyebrow{color:var(--pop);font-weight:700;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+header .eyebrow{color:#ffe08a}
+.prose{max-width:70ch}.prose p{margin-bottom:14px;color:var(--soft)}.prose h3{margin:22px 0 6px;color:var(--ink)}
+.tall{max-height:340px;overflow:auto}
+.btn{display:inline-block;background:var(--pop);color:#fff;border:0;border-radius:30px;padding:11px 22px;font:600 .93rem system-ui,sans-serif;text-decoration:none;cursor:pointer}
+section{padding:clamp(40px,7vw,62px) 0 0}
+.lead{color:var(--soft);max-width:66ch;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.card p{color:var(--soft);font-size:.95rem}
+.dia{display:block;width:100%;max-width:460px;margin:auto}
+.dia text{font:600 14px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.dia text.small{font-size:12.5px}.dia text.note{fill:#586274;font-size:12px}
+tr[data-id]{cursor:pointer}tr.on{background:#fdeedd}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--soft);margin-top:8px;max-width:70ch}
+.scroll{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.86rem;background:#fff}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--main)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font:.86rem system-ui,sans-serif;color:var(--ink)}
+.tabs button.on{background:var(--main);border-color:var(--main);color:#fff}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+input[type=range]{padding:0;border:0}
+label{display:block;font-size:.82rem;color:var(--soft);margin:8px 0 3px}
+pre{background:#111827;color:#e5edf7;border-radius:12px;padding:14px 16px;overflow-x:auto;margin:16px 0;font-size:.85rem;white-space:pre-wrap}
+.bar{display:grid;grid-template-columns:90px 1fr 40px;gap:10px;align-items:center;margin:8px 0;font-size:.86rem}
+.bar i{display:block;height:15px;border-radius:8px;background:var(--main);transition:width .7s}
+.big{font:700 2rem Georgia,serif;color:var(--main)}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:24px 0;text-align:center;color:var(--soft);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pair{margin-top:12px}
+figure{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{color:var(--soft);font-size:.86rem;margin-top:8px}
+details>figure{margin-top:12px}
+#results .bar{grid-template-columns:140px 1fr 64px}
+tr.best td{background:#e4f1ec;font-weight:700;color:var(--main)}
+#results .bar.best i{background:var(--pop)}
+#results .bar.best span:first-child{font-weight:700}
+dialog{border:0;border-radius:12px;padding:8px;margin:auto;max-width:95vw;cursor:zoom-out}
+dialog img{display:block;max-width:90vw;max-height:88vh}
+dialog::backdrop{background:#000c}
+</style>
+</head>
+<body>
+<nav><div><a href='#concept'>Concept</a><a href='#architecture'>Architecture</a><a href='#data'>Data</a><a href='#results'>Results</a><a href='#demo'>Try it</a><a href='#code'>Code</a></div></nav>
+<header><div class='wrap'><div class='eyebrow'>IIT Madras machine learning project</div><h1>Heavy Equipment Price Prediction</h1><p>Estimating the auction price of used construction machines, with five models combined by Ridge stacking.</p><a class='btn' href='#demo'>Try it now</a></div></header>
+<section id='concept'><div class='wrap'><div class='eyebrow'>The concept</div><h2>What it does</h2><p class='lead'>It estimates the price a used construction machine will sell for at auction.</p><div class='prose'><p>The model learns from 138,701 past sales, each described by up to 49 details such as the year of manufacture, the hours on the meter, the sale date and the machine's configuration. It then predicts the price for 15,000 new sales.</p><h3>How a guess is scored</h3><p>The score is RMSLE, the error between the logarithms of the real and predicted prices. Being $5,000 off on a cheap machine costs more than being $5,000 off on an expensive one. Lower is better.</p><h3>The result</h3><p>The best score on the Kaggle public leaderboard was 0.19.</p></div></div></section>
+<section id='architecture'><div class='wrap'><div class='eyebrow'>The architecture</div><h2>How the pieces fit</h2><p class='lead'>The data is cleaned, five models make their own guesses, and a sixth combines them.</p><div class='two'><div class='card'><svg class='dia' viewBox='0 0 448 500' role='img' aria-label='Architecture diagram'><defs><marker id='h' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#586274'/></marker></defs><path fill='#1D4ED8' stroke='#0B2A6F' stroke-width='2' d='M124 14v42c0 11 200 11 200 0V14'/><ellipse fill='#1D4ED8' stroke='#0B2A6F' stroke-width='2' cx='224' cy='14' rx='100' ry='8'/><text x='224' y='47'>Auction sales data</text><path d='M224 66V90' fill='none' stroke='#586274' stroke-width='2' marker-end='url(#h)'/><rect fill='#6D28D9' stroke='#3B0F7A' stroke-width='2' x='114' y='92' width='220' height='46' rx='8'/><text x='224' y='120'>New features</text><path d='M224 138V168' fill='none' stroke='#586274' stroke-width='2' marker-end='url(#h)'/><rect fill='#6D28D9' stroke='#3B0F7A' stroke-width='2' x='114' y='170' width='220' height='46' rx='8'/><text x='224' y='198'>Impute and encode</text><path d='M224 216V246' fill='none' stroke='#586274' stroke-width='2' marker-end='url(#h)'/><rect fill='#047857' stroke='#023D2C' stroke-width='2' x='114' y='248' width='220' height='46' rx='8'/><text x='224' y='276'>Five models, 5-fold</text><path d='M224 294V324' fill='none' stroke='#586274' stroke-width='2' marker-end='url(#h)'/><rect fill='#047857' stroke='#023D2C' stroke-width='2' x='114' y='326' width='220' height='46' rx='8'/><text x='224' y='354'>Ridge stacking</text><path d='M224 372V410' fill='none' stroke='#586274' stroke-width='2' marker-end='url(#h)'/><path fill='#B45309' stroke='#5C2A04' stroke-width='2' d='M148 414H314L300 462H134Z'/><text x='224' y='443'>Predicted price</text></svg></div><div><h3 style='margin-top:0'>Each step</h3><details><summary>New features</summary><p>A feature is one piece of information the model looks at. Some useful ones are not in the raw data, so we calculate them.</p><p><b>Sale year, month and quarter</b> are taken from the sale date, because prices change over the years and seasons.</p><p><b>Equipment age</b> = sale year minus manufacture year. Older machines usually sell for less.</p><p><b>Hours per year</b> = meter hours divided by (age + 1). It shows how hard the machine was worked.</p><p><b>Age group</b> puts the age into new, young, mid, old or ancient.</p></details><details><summary>Impute and encode</summary><p>Models cannot work with empty cells or with words, so the data is prepared first.</p><p><b>Impute</b> means filling a gap. A missing number gets the median (the middle value of that column), and a missing category is labelled 'Missing'.</p><p><b>Encode</b> means turning each category into a number.</p></details><details><summary>Decision trees, the building block</summary><p>A decision tree asks yes or no questions, such as 'is the machine older than 5 years?', until it reaches a price.</p><p>One tree is a weak guesser. Most models below combine hundreds or thousands of them.</p></details><details><summary>5-fold cross-validation</summary><p>The training data is cut into five parts. A model learns from four and is tested on the fifth, five times over.</p><p>Every sale is therefore guessed by a model that never saw it, which gives a fair score.</p></details><details><summary>LightGBM</summary><p>A boosting model: trees are added one at a time, and each new tree corrects the mistakes left by the earlier ones.</p><p>It grows the branch that reduces the error most, which makes it fast and accurate on large tables. Here: up to 7,000 small steps.</p></details><details><summary>Gradient Boosting</summary><p>The same idea of correcting mistakes tree by tree, but each tree grows level by level.</p><p>Its settings were chosen by a randomized search, which tries a few random combinations and keeps the best.</p></details><details><summary>AdaBoost</summary><p>Trees are also added one after another. Sales that were guessed badly are given more weight, so the next tree concentrates on them.</p></details><details><summary>Extra Trees</summary><p>Many trees are built independently, with questions chosen partly at random. Their answers are averaged, which evens out individual mistakes.</p></details><details><summary>SVM (RBF)</summary><p>A support vector machine fits a smooth curved surface through the data and ignores very small errors.</p><p>It becomes slow on large data, so it learned from 10,000 sales only.</p></details><details><summary>Ridge stacking</summary><p>Stacking means asking all five models and letting one more model decide how much to trust each.</p><p>That final model is Ridge regression: a weighted sum, kept from using extreme weights.</p></details><h3>What each file does</h3><details><summary>heavy_equipment_price_prediction.ipynb</summary><p>The code of the whole project. It loads the sales data, draws the plots, creates the new features, cleans the data, trains the five models, searches for better settings and writes the predicted prices to a file.</p></details><details><summary>Project_Report.pdf</summary><p>The written report: the problem, what the data showed, the features, the models and the results.</p></details></div></div></div></section>
+<section id='data'><div class='wrap'><div class='eyebrow'>The data</div><h2>Sample data</h2><p class='lead'>138,701 training and 15,000 test sales. Open a group to see its plots, and click a plot to enlarge it.</p><details open><summary>Selling price</summary><div class='two pair'><figure><img src='figures/fig_target_original.png' alt='Price: a long tail of expensive machines'><figcaption>Price: a long tail of expensive machines</figcaption></figure><figure><img src='figures/fig_target_log.png' alt='Log of price: close to a bell shape'><figcaption>Log of price: close to a bell shape</figcaption></figure></div></details><details><summary>Missing values and relationships</summary><div class='two pair'><figure><img src='figures/fig_missing_values.png' alt='The 20 columns with the most missing values'><figcaption>The 20 columns with the most missing values</figcaption></figure><figure><img src='figures/fig_feature_relationships.png' alt='Year, meter hours and utilisation against price'><figcaption>Year, meter hours and utilisation against price</figcaption></figure></div></details><details><summary>Equipment age and meter hours</summary><div class='two pair'><figure><img src='figures/fig_imputation_equipage.png' alt='Equipment age, before and after imputation'><figcaption>Equipment age, before and after imputation</figcaption></figure><figure><img src='figures/fig_imputation_hours.png' alt='Meter hours, before and after imputation'><figcaption>Meter hours, before and after imputation</figcaption></figure></div></details><details><summary>Hours per year and manufacture year</summary><div class='two pair'><figure><img src='figures/fig_hours_per_year.png' alt='Hours per year, before and after imputation'><figcaption>Hours per year, before and after imputation</figcaption></figure><figure><img src='figures/fig_manufacture_year.png' alt='Manufacture year, before and after imputation'><figcaption>Manufacture year, before and after imputation</figcaption></figure></div></details></div></section>
+<section id='results'><div class='wrap'><div class='eyebrow'>The results</div><h2>How well it predicted</h2><p class='lead'>Cross-validation RMSLE from the project report. Shorter bars are better.</p><div class='two'><div class='card'><div class='bar best'><span>Stacked ensemble</span><span><i style='width:34.0%'></i></span><span>0.20387</span></div><div class='bar'><span>LightGBM</span><span><i style='width:34.0%'></i></span><span>0.20387</span></div><div class='bar'><span>Gradient Boosting</span><span><i style='width:92.3%'></i></span><span>0.55354</span></div><div class='bar'><span>Extra Trees</span><span><i style='width:93.1%'></i></span><span>0.55859</span></div><div class='bar'><span>AdaBoost</span><span><i style='width:96.6%'></i></span><span>0.57955</span></div><div class='bar'><span>SVM (RBF)</span><span><i style='width:98.0%'></i></span><span>0.58779</span></div></div><div><div class='scroll'><table><tr><th>Model</th><th>RMSLE</th><th>Ridge weight</th></tr><tr class=best><td>Stacked ensemble (best model)</td><td>0.20387</td><td>Final model</td></tr><tr><td>LightGBM</td><td>0.20387</td><td>0.9979</td></tr><tr><td>Gradient Boosting</td><td>0.55354</td><td>-0.0253</td></tr><tr><td>Extra Trees</td><td>0.55859</td><td>0.0402</td></tr><tr><td>AdaBoost</td><td>0.57955</td><td>-0.0072</td></tr><tr><td>SVM (RBF)</td><td>0.58779</td><td>-0.0047</td></tr></table></div><details><summary>The stacked ensemble is the final model</summary><p>The five models each make a prediction, and the stacked ensemble combines them. It is the one that hands out the weights, so it has no weight of its own.</p><p>The Ridge weights show how much each model's prediction counted in the final answer. A weight near 1 means that model decided almost everything; a weight near 0 means its prediction hardly mattered.</p></details><details><summary>LightGBM did almost all the work</summary><p>The stacker gave LightGBM a weight of 0.9979, which is about 99.8% of the final answer.</p><p>The other four models got very small weights. A few are slightly below zero, which means the stacker used them only to nudge the answer a little. This is why the stacked ensemble scores almost the same as LightGBM alone.</p></details><details><summary>Why the models were trained on the log of the price</summary><p>The competition score, RMSLE, compares the logarithm of the real price with the logarithm of the predicted price, using log(1 + price). Using 1 + price keeps the logarithm defined even for a price of 0.</p><p>So the models were trained on log(1 + price) instead of the price itself. Then the ordinary squared error that a model reduces while learning is exactly the competition score. Afterwards, each prediction is converted back into dollars.</p></details></div></div></div></section>
+<section id='demo'><div class='wrap'><div class='eyebrow'>Try it</div><h2>Try it yourself</h2><p class='lead'>Change any value and the estimated price updates at once.</p><div class='two'><div class='card'><label for='my'>Manufacture year</label><input id='my' type='number' value='2002'><label for='sy'>Sale year</label><input id='sy' type='number' value='2010'><label for='hr'>Hours on the meter</label><input id='hr' type='number' value='4000'><label for='eq'>Equipment level</label><select id='eq'><option value='0.75'>Basic</option><option value='1' selected>Standard</option><option value='1.35'>Fully equipped</option></select></div><div class='card'><p>Estimated selling price</p><div class='big' id='price'></div><p id='range'></p><p style='margin-top:14px'>This is a simplified estimate made for this page, not the trained model.</p></div></div></div></section>
+<section id='code'><div class='wrap'><div class='eyebrow'>The code</div><h2>Run it yourself</h2><p class='lead'>Open the notebook on Kaggle, attach the competition data and run all cells.</p><a class='btn' href='heavy_equipment_price_prediction.ipynb' download>&#11015; Download the code</a><pre>1. Upload heavy_equipment_price_prediction.ipynb to Kaggle
+2. Add the Heavy Equipment Selling Price Prediction data
+3. Run All, then collect submission.csv</pre></div></section>
+<footer>Heavy Equipment Price Prediction</footer>
+<dialog><img alt='Enlarged figure' src='data:,'></dialog>
+<script>
+const $=i=>document.getElementById(i);
+const money=v=>'$'+(Math.round(v/100)*100).toLocaleString('en-US');
+const keep=v=>Math.min(142000,Math.max(7500,v));
+function predict(){const my=+$('my').value,sy=+$('sy').value,h=+$('hr').value;
+ if(!my||!sy||h<0||sy<my){$('price').textContent='-';$('range').textContent='Check the years and hours.';return;}
+ const age=Math.min(50,sy-my);
+ const p=keep(35000*Math.exp(-0.05*(age-8))*Math.exp(-0.15*(Math.min(h,40000)-4000)/10000)*Math.pow(1.02,sy-2010)*$('eq').value);
+ $('price').textContent=money(p);$('range').textContent=`Likely range: ${money(keep(p*0.8))} to ${money(keep(p*1.2))}`;}
+['my','sy','hr','eq'].forEach(i=>$(i).oninput=predict);predict();
+const dlg=document.querySelector('dialog');
+document.querySelectorAll('figure img').forEach(i=>i.onclick=()=>{dlg.firstElementChild.src=i.src;dlg.showModal()});
+dlg.onclick=()=>dlg.close();
+const links=[...document.querySelectorAll('nav a')];
+addEventListener('scroll',()=>{let id='';document.querySelectorAll('section').forEach(s=>{if(s.getBoundingClientRect().top<140)id=s.id});
+  links.forEach(a=>a.classList.toggle('on',a.hash==='#'+id))},{passive:true});
+</script>
+</body>
+</html>
