@@ -28,6 +28,7 @@ Predicts the auction selling price of used heavy construction equipment.
 ## 🔄 How it works
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart LR
     A[("Auction sales data")] --> F["New features"]
     F --> P["Impute and encode"]
